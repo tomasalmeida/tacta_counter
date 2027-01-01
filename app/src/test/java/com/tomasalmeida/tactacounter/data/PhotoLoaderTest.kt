@@ -18,28 +18,27 @@ import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
-@GraphicsMode(GraphicsMode.Mode.LEGACY)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PhotoLoaderTest {
     private val context: Context = RuntimeEnvironment.getApplication()
 
     @Test
-    fun photoDecodeAppliesExifOrientation() {
+    fun validImageBoundsProbeContinuesToDecodeAndAppliesExifOrientation() {
         runBlocking {
             val file = File(context.cacheDir, "rotated-test.jpg")
-            PhotoLoaderTest::class.java.getResourceAsStream("/fixtures/game-2027-01-01-152311.jpeg")!!.use { input ->
+            PhotoLoaderTest::class.java.getResourceAsStream("/photo-rotated.jpg")!!.use { input ->
                 file.outputStream().use(input::copyTo)
             }
             ExifInterface(file).apply {
                 setAttribute(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_ROTATE_90.toString())
                 saveAttributes()
             }
-            val uri = Uri.parse("content://photo-test/rotated")
-            shadowOf(context.contentResolver).registerInputStream(uri, file.inputStream())
+            val uri = Uri.fromFile(file)
 
             val loaded = loadAndDetect(context, uri)
 
-            assertEquals(2400, loaded.bitmap.width)
-            assertTrue(loaded.bitmap.height in 1350..1351)
+            assertEquals(2, loaded.bitmap.width)
+            assertEquals(4, loaded.bitmap.height)
             assertEquals(loaded.bitmap.width, loaded.detection.width)
             assertEquals(loaded.bitmap.height, loaded.detection.height)
         }

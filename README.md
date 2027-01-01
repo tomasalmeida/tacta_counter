@@ -20,6 +20,8 @@ Run JVM tests inside Docker:
 ./scripts/test-android.sh
 ```
 
+Tests run in an x86_64 container (emulated on Apple Silicon) because Robolectric has no Linux arm64 runtime. The first run downloads about 200 MB for it and caches it under `.gradle-docker-cache/`.
+
 Install the APK on an Android phone by copying it to the device and opening it. Android may ask to allow app installs from the file manager used to open it.
 
 ## Try it without installing
