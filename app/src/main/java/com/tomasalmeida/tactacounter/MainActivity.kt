@@ -79,7 +79,7 @@ private fun TactaApp(viewModel: TactaViewModel) {
                 onChoosePhoto = {
                     picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 },
-                errorMessage = viewModel.error,
+                errorRes = viewModel.errorRes,
                 modifier = screen,
             )
         }

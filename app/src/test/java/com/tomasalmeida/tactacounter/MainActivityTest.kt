@@ -178,6 +178,22 @@ class MainActivityTest {
         awaitText("Nova foto")
     }
 
+    @Test
+    fun aFailureInsideDetectionShowsATranslatedMessageThatFollowsTheLanguage() {
+        val controller = launch()
+        val black = File(app.cacheDir, "black.png")
+        val bitmap = Bitmap.createBitmap(320, 240, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.BLACK) }
+        black.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+
+        pick(controller.get(), black)
+        awaitText("Falha ao processar a foto")
+
+        RuntimeEnvironment.setQualifiers("+es-rES")
+        controller.recreate()
+        compose.waitForIdle()
+        compose.onNodeWithText("No se pudo procesar la foto").assertIsDisplayed()
+    }
+
     private fun launch(savedState: Bundle? = null): ActivityController<MainActivity> {
         val controller = Robolectric.buildActivity(MainActivity::class.java)
         if (savedState == null) controller.setup() else controller.setup(savedState)

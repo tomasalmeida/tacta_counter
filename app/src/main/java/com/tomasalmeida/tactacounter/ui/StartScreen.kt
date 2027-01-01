@@ -1,5 +1,6 @@
 package com.tomasalmeida.tactacounter.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -26,7 +27,7 @@ import com.tomasalmeida.tactacounter.R
 fun StartScreen(
     onTakePhoto: () -> Unit,
     onChoosePhoto: () -> Unit,
-    errorMessage: String?,
+    @StringRes errorRes: Int?,
     modifier: Modifier = Modifier,
 ) {
     CenteredColumn(modifier) {
@@ -36,9 +37,9 @@ fun StartScreen(
             Button(onClick = onTakePhoto) { Text(stringResource(R.string.take_photo)) }
             Button(onClick = onChoosePhoto) { Text(stringResource(R.string.choose_photo)) }
         }
-        errorMessage?.let {
+        errorRes?.let {
             Text(
-                it,
+                stringResource(it),
                 color = MaterialTheme.colorScheme.error,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(12.dp),

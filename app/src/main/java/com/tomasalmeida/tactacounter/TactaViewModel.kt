@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.tomasalmeida.tactacounter.data.PhotoLoadException
 import com.tomasalmeida.tactacounter.data.createCaptureUri
 import com.tomasalmeida.tactacounter.data.deleteAllCaptures
 import com.tomasalmeida.tactacounter.data.deleteCapture
@@ -35,7 +36,7 @@ class TactaViewModel(
         private set
     var loading by mutableStateOf(false)
         private set
-    var error by mutableStateOf<String?>(null)
+    var errorRes by mutableStateOf<Int?>(null)
         private set
     var showMarkers by mutableStateOf(true)
         private set
@@ -54,7 +55,7 @@ class TactaViewModel(
     /** Returns the file the camera should write to. */
     fun startCapture(): Uri {
         discardPendingCapture()
-        error = null
+        errorRes = null
         return createCaptureUri(getApplication()).also { pendingCapture = it }
     }
 
@@ -66,7 +67,7 @@ class TactaViewModel(
 
     fun onCameraUnavailable() {
         discardPendingCapture()
-        error = "Nenhum aplicativo de câmera disponível"
+        errorRes = R.string.error_no_camera
     }
 
     fun discardPendingCapture() {
@@ -99,7 +100,7 @@ class TactaViewModel(
     fun reset() {
         bitmap = null
         score = ScoreState()
-        error = null
+        errorRes = null
         showMarkers = true
     }
 
@@ -116,7 +117,7 @@ class TactaViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error = e.message ?: "Falha ao processar a foto"
+                errorRes = (e as? PhotoLoadException)?.messageRes ?: R.string.error_processing
             } finally {
                 // The decoded bitmap is all that is needed, so the camera file goes right away.
                 deleteCapture(getApplication(), capture)

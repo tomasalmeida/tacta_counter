@@ -5,8 +5,10 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.core.content.FileProvider
 import androidx.exifinterface.media.ExifInterface
+import com.tomasalmeida.tactacounter.R
 import com.tomasalmeida.tactacounter.cv.DetectionResult
 import com.tomasalmeida.tactacounter.cv.RgbaImage
 import com.tomasalmeida.tactacounter.cv.areaDownscale
@@ -17,6 +19,9 @@ import java.io.File
 import java.util.UUID
 
 data class LoadedPhoto(val bitmap: Bitmap, val detection: DetectionResult)
+
+/** A load failure the player can be told about, in the phone's language. */
+class PhotoLoadException(@StringRes val messageRes: Int) : IllegalArgumentException()
 
 /** Decodes a content URI into a bounded, oriented bitmap and detects its points in memory. */
 suspend fun loadAndDetect(context: Context, uri: Uri): LoadedPhoto {
@@ -31,9 +36,9 @@ private fun decodeWorkingBitmap(context: Context, uri: Uri): Bitmap {
     val resolver = context.contentResolver
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     val boundsStream = resolver.openInputStream(uri)
-        ?: throw IllegalArgumentException("Não foi possível abrir a foto")
+        ?: throw PhotoLoadException(R.string.error_open_photo)
     boundsStream.use { BitmapFactory.decodeStream(it, null, bounds) }
-    require(bounds.outWidth > 0 && bounds.outHeight > 0) { "O arquivo selecionado não é uma imagem válida" }
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw PhotoLoadException(R.string.error_invalid_image)
 
     val largestSide = maxOf(bounds.outWidth, bounds.outHeight)
     val sampleSize = sampleSizeForLongestSide(largestSide)
@@ -42,7 +47,7 @@ private fun decodeWorkingBitmap(context: Context, uri: Uri): Bitmap {
         inPreferredConfig = Bitmap.Config.ARGB_8888
     }
     var bitmap = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
-        ?: throw IllegalArgumentException("O arquivo selecionado não é uma imagem válida")
+        ?: throw PhotoLoadException(R.string.error_invalid_image)
     val orientation = resolver.openInputStream(uri)?.use { input ->
         ExifInterface(input).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
     } ?: ExifInterface.ORIENTATION_NORMAL
