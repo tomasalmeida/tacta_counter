@@ -49,10 +49,10 @@ Keep the selected image and point edits in memory for the current screen only. D
 - Build an Android-only app in Kotlin with Jetpack Compose for the screens and state presentation.
 - Provide a Docker-based build entry point that installs and runs the Android build toolchain inside the container and writes the resulting APK into a host-mounted output directory. Document the exact build command and required Docker installation; do not require local Android SDK/Gradle/JDK setup.
 - Use Android photo capture and system image selection, decode orientation correctly, and scale the working image to the existing detector's 2400-pixel maximum side.
-- Port the existing pure TypeScript detector stages (white balance, candidate blobs, point validation, color grouping, and score ranking) to Kotlin. The authoritative source is `https://github.com/robsonbaioco/tacta_counter`, especially `src/cv/` and the edit/scoring behavior in `src/main.ts` and `src/ui/scoreboard.ts`. Keep thresholds and palette mapping aligned with that project.
+- Port the existing pure TypeScript detector stages (white balance, candidate blobs, point validation, color grouping, and score ranking) to Kotlin. Keep thresholds and palette mapping aligned with the original web app.
 - Run detection off the UI thread. Keep point coordinates in the scaled working-image coordinate space and map them to the displayed image for touch editing.
 - Keep image processing independent of Android UI types where practical, taking an RGBA pixel buffer and returning detected points and colors.
-- Include detector-level tests based on synthetic inputs and the source project's real photo fixtures in `tests/fixtures/`, including `expected.json` counts. The public repository includes three JPEG examples and manually counted expected scores for two of them; target the source test's ±3-point per-color tolerance and preserve the expected color sets.
+- Include detector-level tests based on synthetic inputs and real photo fixtures in `app/src/test/resources/fixtures/`, with manually counted scores in `expected.json`.
 
 ## Constraints and open implementation calls
 

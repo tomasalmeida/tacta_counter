@@ -1,4 +1,4 @@
-package com.robsonbaioco.tactacounter.cv
+package com.tomasalmeida.tactacounter.cv
 
 import javax.imageio.ImageIO
 

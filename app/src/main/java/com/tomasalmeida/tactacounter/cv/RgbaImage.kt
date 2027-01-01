@@ -1,4 +1,4 @@
-package com.robsonbaioco.tactacounter.cv
+package com.tomasalmeida.tactacounter.cv
 
 /** Packed RGBA pixels in row-major order. This type has no Android dependencies. */
 data class RgbaImage(val width: Int, val height: Int, val pixels: ByteArray) {

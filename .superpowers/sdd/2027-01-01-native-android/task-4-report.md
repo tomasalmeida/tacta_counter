@@ -15,10 +15,10 @@
 
 ## Files changed
 
-- `app/src/main/java/com/robsonbaioco/tactacounter/cv/PointClassifier.kt`
-- `app/src/main/java/com/robsonbaioco/tactacounter/cv/ColorAssigner.kt`
-- `app/src/test/java/com/robsonbaioco/tactacounter/cv/PointClassifierTest.kt`
-- `app/src/test/java/com/robsonbaioco/tactacounter/cv/ColorAssignerTest.kt`
+- `app/src/main/java/com/tomasalmeida/tactacounter/cv/PointClassifier.kt`
+- `app/src/main/java/com/tomasalmeida/tactacounter/cv/ColorAssigner.kt`
+- `app/src/test/java/com/tomasalmeida/tactacounter/cv/PointClassifierTest.kt`
+- `app/src/test/java/com/tomasalmeida/tactacounter/cv/ColorAssignerTest.kt`
 - `app/src/test/resources/fixtures/expected.json`
 - `app/src/test/resources/fixtures/game-2026-08-24-glass.jpeg`
 - `app/src/test/resources/fixtures/game-2026-09-01-154041.jpeg`
@@ -29,3 +29,19 @@ The first source photo fixture already existed in the worktree. Recent user phot
 
 - The Kotlin detector matches the source pipeline and threshold decisions while preserving the plan’s Android-facing data types. The real-photo tolerance checks pass.
 - Full-suite green status is blocked only by the existing Robolectric/JDK mismatch described above. No detector assertion was weakened.
+
+## Review fix: bound and reuse region traversal storage
+
+- Replaced per-candidate full-image queue allocation with one reusable `RegionMeter` queue sized to `min(image pixel count, maximum region cap)`. Seed insertion and neighbor insertion both stop at the cap.
+- Removed per-dequeued-pixel neighbor-array allocation; the flood fill now checks the four neighbors directly.
+- Added `regionMeterBoundsAndReusesTraversalQueue`, which fills a 20×20 uniform image from an oversized seed ring and verifies area stops at 12 and queue capacity stays at or below 12.
+- **RED:** `./scripts/test-android.sh` failed compiling the new regression against the pre-fix private `RegionMeter` constructor (`maxQueueSize` parameter and `queueCapacity` unavailable), confirming the test exercises the new bounded-queue contract.
+- **GREEN focused:** `docker run --rm --user "$(id -u):$(id -g)" --volume "$PWD:/workspace" --volume "$PWD/.gradle-docker-cache:/gradle-cache" --env HOME=/tmp --env GRADLE_USER_HOME=/gradle-cache --workdir /workspace --entrypoint gradle tacta-counter-android:local --no-daemon :app:testDebugUnitTest --tests 'com.tomasalmeida.tactacounter.cv.PointClassifierTest' --tests 'com.tomasalmeida.tactacounter.cv.ColorAssignerTest'` — `BUILD SUCCESSFUL in 19s`, 32 actionable tasks.
+- **Full suite:** `./scripts/test-android.sh` — 19 tests ran; the detector and color tests passed. Two PhotoLoader tests failed initializing Robolectric’s native runtime on Linux aarch64. The photo-loader agent is addressing that unrelated environment setup.
+
+## Follow-up verification after user fixtures were added
+
+- `PointClassifierTest` now reads `expected.json` and asserts the exact color set and score for both user photos. The obsolete source-photo fixture entries were removed with the source fixture files from the current fixture set.
+- `PhotoLoaderSizingTest.decodeSampleKeepsLargestSideAtOrBelowWorkingLimit` covers 2400, 4096, and 7000-pixel inputs. It passed in the full Docker suite.
+- `./scripts/test-android.sh` — 16 tests completed; all non-Robolectric tests passed. `PhotoLoaderTest` could not fetch `android-all-instrumented` because Maven Central returned HTTP 429. The test needs a successful runtime-artifact fetch before it can be considered verified.
+- `./scripts/build-android.sh` — `BUILD SUCCESSFUL`; APK metadata reports application ID `com.tomasalmeida.tactacounter`.

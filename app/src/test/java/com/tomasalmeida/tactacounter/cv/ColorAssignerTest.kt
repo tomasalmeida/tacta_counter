@@ -1,6 +1,6 @@
-package com.robsonbaioco.tactacounter.cv
+package com.tomasalmeida.tactacounter.cv
 
-import com.robsonbaioco.tactacounter.model.TactaColor
+import com.tomasalmeida.tactacounter.model.TactaColor
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

@@ -1,4 +1,4 @@
-package com.robsonbaioco.tactacounter.cv
+package com.tomasalmeida.tactacounter.cv
 
 import kotlin.math.max
 import kotlin.math.sqrt

@@ -40,23 +40,23 @@
 - `README.md`: Docker prerequisites, build/test commands, APK output location, installation steps, and privacy behavior.
 - `app/src/main/AndroidManifest.xml`: app declaration, FileProvider, and required camera/file access declarations.
 - `app/src/main/res/xml/file_paths.xml`: app-cache path exposed only to the camera capture activity through FileProvider.
-- `app/src/main/java/com/robsonbaioco/tactacounter/MainActivity.kt`: Compose host and activity result launchers.
-- `app/src/main/java/com/robsonbaioco/tactacounter/ui/StartScreen.kt`: take/select photo actions and error state.
-- `app/src/main/java/com/robsonbaioco/tactacounter/ui/ResultScreen.kt`: image, markers, scores, toolbar, and correction controls.
-- `app/src/main/java/com/robsonbaioco/tactacounter/ui/PhotoCanvas.kt`: fitted/zoomed image rendering, marker drawing, and coordinate transforms.
-- `app/src/main/java/com/robsonbaioco/tactacounter/ui/ColorPicker.kt`: six Tacta color controls for add/recolor actions.
-- `app/src/main/java/com/robsonbaioco/tactacounter/model/TactaColor.kt`: canonical color ids, labels, palette RGB, and ordering.
-- `app/src/main/java/com/robsonbaioco/tactacounter/model/ScoreState.kt`: points, ranked scores, and bounded undo history.
-- `app/src/main/java/com/robsonbaioco/tactacounter/cv/RgbaImage.kt`: image and detector result types.
-- `app/src/main/java/com/robsonbaioco/tactacounter/cv/ImageOps.kt`: resize, white balance, planes, and integral box means.
-- `app/src/main/java/com/robsonbaioco/tactacounter/cv/BlobFinder.kt`: adaptive thresholding and connected components.
-- `app/src/main/java/com/robsonbaioco/tactacounter/cv/PointClassifier.kt`: background estimate, ring measurements, region test, thresholds, and duplicate suppression.
-- `app/src/main/java/com/robsonbaioco/tactacounter/cv/ColorAssigner.kt`: hue histogram, clustering/splitting, palette naming, and detector score output.
-- `app/src/main/java/com/robsonbaioco/tactacounter/data/PhotoLoader.kt`: content URI decoding, EXIF correction, resizing, and in-memory bitmap/RGBA conversion.
-- `app/src/test/java/com/robsonbaioco/tactacounter/model/ScoreStateTest.kt`: score and edit behavior tests.
-- `app/src/test/java/com/robsonbaioco/tactacounter/cv/`: image and detector tests.
+- `app/src/main/java/com/tomasalmeida/tactacounter/MainActivity.kt`: Compose host and activity result launchers.
+- `app/src/main/java/com/tomasalmeida/tactacounter/ui/StartScreen.kt`: take/select photo actions and error state.
+- `app/src/main/java/com/tomasalmeida/tactacounter/ui/ResultScreen.kt`: image, markers, scores, toolbar, and correction controls.
+- `app/src/main/java/com/tomasalmeida/tactacounter/ui/PhotoCanvas.kt`: fitted/zoomed image rendering, marker drawing, and coordinate transforms.
+- `app/src/main/java/com/tomasalmeida/tactacounter/ui/ColorPicker.kt`: six Tacta color controls for add/recolor actions.
+- `app/src/main/java/com/tomasalmeida/tactacounter/model/TactaColor.kt`: canonical color ids, labels, palette RGB, and ordering.
+- `app/src/main/java/com/tomasalmeida/tactacounter/model/ScoreState.kt`: points, ranked scores, and bounded undo history.
+- `app/src/main/java/com/tomasalmeida/tactacounter/cv/RgbaImage.kt`: image and detector result types.
+- `app/src/main/java/com/tomasalmeida/tactacounter/cv/ImageOps.kt`: resize, white balance, planes, and integral box means.
+- `app/src/main/java/com/tomasalmeida/tactacounter/cv/BlobFinder.kt`: adaptive thresholding and connected components.
+- `app/src/main/java/com/tomasalmeida/tactacounter/cv/PointClassifier.kt`: background estimate, ring measurements, region test, thresholds, and duplicate suppression.
+- `app/src/main/java/com/tomasalmeida/tactacounter/cv/ColorAssigner.kt`: hue histogram, clustering/splitting, palette naming, and detector score output.
+- `app/src/main/java/com/tomasalmeida/tactacounter/data/PhotoLoader.kt`: content URI decoding, EXIF correction, resizing, and in-memory bitmap/RGBA conversion.
+- `app/src/test/java/com/tomasalmeida/tactacounter/model/ScoreStateTest.kt`: score and edit behavior tests.
+- `app/src/test/java/com/tomasalmeida/tactacounter/cv/`: image and detector tests.
 - `app/src/test/resources/fixtures/`: copied source JPEGs and `expected.json` for detector parity.
-- `app/src/test/java/com/robsonbaioco/tactacounter/data/PhotoLoaderTest.kt`: orientation, size, and bad-image tests.
+- `app/src/test/java/com/tomasalmeida/tactacounter/data/PhotoLoaderTest.kt`: orientation, size, and bad-image tests.
 - `app/src/test/resources/photo-rotated.jpg`: small JPEG with EXIF orientation 6 for the photo-loader unit test.
 
 ## Task 1: Create Android and Docker build skeleton
@@ -64,7 +64,7 @@
 **Files:**
 - Create: `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `app/build.gradle.kts`, `.gitignore`
 - Create: `Dockerfile`, `scripts/build-android.sh`, `scripts/test-android.sh`, `README.md`
-- Create: `app/src/main/AndroidManifest.xml`, `app/src/main/java/com/robsonbaioco/tactacounter/MainActivity.kt`
+- Create: `app/src/main/AndroidManifest.xml`, `app/src/main/java/com/tomasalmeida/tactacounter/MainActivity.kt`
 
 **Interfaces:**
 - Produces: `./scripts/build-android.sh` assembles the debug APK and copies it to `build-output/tacta-counter-debug.apk`.
@@ -93,9 +93,9 @@ git commit -m "scaffold native Android app with Docker build"
 ## Task 2: Implement score model and reversible point edits
 
 **Files:**
-- Create: `app/src/main/java/com/robsonbaioco/tactacounter/model/TactaColor.kt`
-- Create: `app/src/main/java/com/robsonbaioco/tactacounter/model/ScoreState.kt`
-- Test: `app/src/test/java/com/robsonbaioco/tactacounter/model/ScoreStateTest.kt`
+- Create: `app/src/main/java/com/tomasalmeida/tactacounter/model/TactaColor.kt`
+- Create: `app/src/main/java/com/tomasalmeida/tactacounter/model/ScoreState.kt`
+- Test: `app/src/test/java/com/tomasalmeida/tactacounter/model/ScoreStateTest.kt`
 
 **Interfaces:**
 - Produces: `enum class TactaColor(val label: String, val hue: Int, val spread: Int, val rgb: Int)` in order ORANGE, YELLOW, GREEN, BLUE, PURPLE, PINK matching source order.
@@ -125,18 +125,18 @@ Expected: all `ScoreStateTest` tests PASS.
 - [x] **Step 5: Commit model behavior**
 
 ```bash
-git add app/src/main/java/com/robsonbaioco/tactacounter/model app/src/test/java/com/robsonbaioco/tactacounter/model
+git add app/src/main/java/com/tomasalmeida/tactacounter/model app/src/test/java/com/tomasalmeida/tactacounter/model
 git commit -m "add Tacta score and edit state model"
 ```
 
 ## Task 3: Port image preparation and bright-blob detection
 
 **Files:**
-- Create: `app/src/main/java/com/robsonbaioco/tactacounter/cv/RgbaImage.kt`
-- Create: `app/src/main/java/com/robsonbaioco/tactacounter/cv/ImageOps.kt`
-- Create: `app/src/main/java/com/robsonbaioco/tactacounter/cv/BlobFinder.kt`
-- Test: `app/src/test/java/com/robsonbaioco/tactacounter/cv/ImageOpsTest.kt`
-- Test: `app/src/test/java/com/robsonbaioco/tactacounter/cv/BlobFinderTest.kt`
+- Create: `app/src/main/java/com/tomasalmeida/tactacounter/cv/RgbaImage.kt`
+- Create: `app/src/main/java/com/tomasalmeida/tactacounter/cv/ImageOps.kt`
+- Create: `app/src/main/java/com/tomasalmeida/tactacounter/cv/BlobFinder.kt`
+- Test: `app/src/test/java/com/tomasalmeida/tactacounter/cv/ImageOpsTest.kt`
+- Test: `app/src/test/java/com/tomasalmeida/tactacounter/cv/BlobFinderTest.kt`
 
 **Interfaces:**
 - Produces: `data class RgbaImage(val width: Int, val height: Int, val pixels: ByteArray)` with exactly `width * height * 4` bytes in RGBA order.
@@ -165,17 +165,17 @@ Expected: all `ImageOpsTest` and `BlobFinderTest` tests PASS.
 - [x] **Step 5: Commit image preparation and candidates**
 
 ```bash
-git add app/src/main/java/com/robsonbaioco/tactacounter/cv app/src/test/java/com/robsonbaioco/tactacounter/cv
+git add app/src/main/java/com/tomasalmeida/tactacounter/cv app/src/test/java/com/tomasalmeida/tactacounter/cv
 git commit -m "port Tacta image preparation and blob detection"
 ```
 
 ## Task 4: Port point classification and color grouping
 
 **Files:**
-- Create: `app/src/main/java/com/robsonbaioco/tactacounter/cv/PointClassifier.kt`
-- Create: `app/src/main/java/com/robsonbaioco/tactacounter/cv/ColorAssigner.kt`
-- Create: `app/src/test/java/com/robsonbaioco/tactacounter/cv/PointClassifierTest.kt`
-- Create: `app/src/test/java/com/robsonbaioco/tactacounter/cv/ColorAssignerTest.kt`
+- Create: `app/src/main/java/com/tomasalmeida/tactacounter/cv/PointClassifier.kt`
+- Create: `app/src/main/java/com/tomasalmeida/tactacounter/cv/ColorAssigner.kt`
+- Create: `app/src/test/java/com/tomasalmeida/tactacounter/cv/PointClassifierTest.kt`
+- Create: `app/src/test/java/com/tomasalmeida/tactacounter/cv/ColorAssignerTest.kt`
 - Create: `app/src/test/resources/fixtures/game-2026-09-01-153937.jpeg`
 - Create: `app/src/test/resources/fixtures/game-2026-09-01-154041.jpeg`
 - Create: `app/src/test/resources/fixtures/game-2026-08-24-glass.jpeg`
@@ -208,16 +208,16 @@ Expected: synthetic detector tests pass and both real photo fixtures match sourc
 - [ ] **Step 5: Commit the detector and fixtures**
 
 ```bash
-git add app/src/main/java/com/robsonbaioco/tactacounter/cv app/src/test/java/com/robsonbaioco/tactacounter/cv app/src/test/resources/fixtures
+git add app/src/main/java/com/tomasalmeida/tactacounter/cv app/src/test/java/com/tomasalmeida/tactacounter/cv app/src/test/resources/fixtures
 git commit -m "port Tacta point detector and color grouping"
 ```
 
 ## Task 5: Load, orient, and process photos off the UI thread
 
 **Files:**
-- Create: `app/src/main/java/com/robsonbaioco/tactacounter/data/PhotoLoader.kt`
+- Create: `app/src/main/java/com/tomasalmeida/tactacounter/data/PhotoLoader.kt`
 - Modify: `app/src/main/AndroidManifest.xml`
-- Test: `app/src/test/java/com/robsonbaioco/tactacounter/data/PhotoLoaderTest.kt`
+- Test: `app/src/test/java/com/tomasalmeida/tactacounter/data/PhotoLoaderTest.kt`
 
 **Interfaces:**
 - Consumes: Android content `Uri`, `ContentResolver`, and `detectPoints(RgbaImage)` from Task 4.
@@ -246,20 +246,20 @@ Expected: all `PhotoLoaderTest` tests PASS, including the API-facing failure map
 - [ ] **Step 5: Commit photo loading**
 
 ```bash
-git add app/src/main/AndroidManifest.xml app/src/main/java/com/robsonbaioco/tactacounter/data app/src/test/java/com/robsonbaioco/tactacounter/data
+git add app/src/main/AndroidManifest.xml app/src/main/java/com/tomasalmeida/tactacounter/data app/src/test/java/com/tomasalmeida/tactacounter/data
 git commit -m "add private Android photo loading and detection flow"
 ```
 
 ## Task 6: Build Compose start, result, and correction screens
 
 **Files:**
-- Modify: `app/src/main/java/com/robsonbaioco/tactacounter/MainActivity.kt`
-- Create: `app/src/main/java/com/robsonbaioco/tactacounter/ui/StartScreen.kt`
-- Create: `app/src/main/java/com/robsonbaioco/tactacounter/ui/ResultScreen.kt`
-- Create: `app/src/main/java/com/robsonbaioco/tactacounter/ui/PhotoCanvas.kt`
-- Create: `app/src/main/java/com/robsonbaioco/tactacounter/ui/ColorPicker.kt`
-- Create: `app/src/main/java/com/robsonbaioco/tactacounter/ui/PhotoViewport.kt`
-- Test: `app/src/test/java/com/robsonbaioco/tactacounter/ui/PhotoViewportTest.kt`
+- Modify: `app/src/main/java/com/tomasalmeida/tactacounter/MainActivity.kt`
+- Create: `app/src/main/java/com/tomasalmeida/tactacounter/ui/StartScreen.kt`
+- Create: `app/src/main/java/com/tomasalmeida/tactacounter/ui/ResultScreen.kt`
+- Create: `app/src/main/java/com/tomasalmeida/tactacounter/ui/PhotoCanvas.kt`
+- Create: `app/src/main/java/com/tomasalmeida/tactacounter/ui/ColorPicker.kt`
+- Create: `app/src/main/java/com/tomasalmeida/tactacounter/ui/PhotoViewport.kt`
+- Test: `app/src/test/java/com/tomasalmeida/tactacounter/ui/PhotoViewportTest.kt`
 
 **Interfaces:**
 - Consumes: `ScoreState`, `PointMark`, `rankScores` from Task 2 and `LoadedPhoto` from Task 5.
@@ -290,12 +290,12 @@ Expected: all model, image, detector, photo, and viewport unit tests PASS.
 - [ ] **Step 5: Build the release-ready debug APK in Docker**
 
 Run: `./scripts/build-android.sh`
-Expected: `build-output/tacta-counter-debug.apk` exists and `aapt dump badging` inside the build container reports package `com.robsonbaioco.tactacounter`.
+Expected: `build-output/tacta-counter-debug.apk` exists and `aapt dump badging` inside the build container reports package `com.tomasalmeida.tactacounter`.
 
 - [ ] **Step 6: Commit the native UI**
 
 ```bash
-git add app/src/main/java/com/robsonbaioco/tactacounter app/src/test/java/com/robsonbaioco/tactacounter/ui
+git add app/src/main/java/com/tomasalmeida/tactacounter app/src/test/java/com/tomasalmeida/tactacounter/ui
 git commit -m "add native Tacta photo scoring interface"
 ```
 

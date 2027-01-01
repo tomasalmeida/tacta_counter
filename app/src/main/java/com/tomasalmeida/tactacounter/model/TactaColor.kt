@@ -1,4 +1,4 @@
-package com.robsonbaioco.tactacounter.model
+package com.tomasalmeida.tactacounter.model
 
 /** Canonical Tacta player colors, in the source app's tie-break and picker order. */
 enum class TactaColor(

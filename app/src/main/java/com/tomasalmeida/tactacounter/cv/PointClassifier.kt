@@ -1,6 +1,6 @@
-package com.robsonbaioco.tactacounter.cv
+package com.tomasalmeida.tactacounter.cv
 
-import com.robsonbaioco.tactacounter.model.TactaColor
+import com.tomasalmeida.tactacounter.model.TactaColor
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -38,7 +38,8 @@ fun detectPoints(source: RgbaImage): DetectionResult {
     val dotPeak = median(peaks).takeIf { it > 0 } ?: 200.0
     val strict = findBrightBlobs(p, BlobParams((10 * scale).roundToInt(), 50f, (.8 * dotPeak).roundToInt().toFloat(), maxArea))
     val dotArea = PI * dotRadius * dotRadius; val (r0, r1) = ringRadii(dotRadius)
-    val meter = RegionMeter(p); val cap = (400 * dotArea).roundToInt().coerceAtLeast(1)
+    val cap = (400 * dotArea).roundToInt().coerceAtLeast(1)
+    val meter = RegionMeter(p, cap)
     val candidates = mutableListOf<Candidate>()
     for (b in blobs + strict) {
         if (b.area < 2 || b.radius > dotRadius * 2.5) continue
@@ -98,12 +99,22 @@ private fun ringStats(p: Planes, ring: IntArray, ctx: ColorContext): RingStats {
 }
 private fun rgbToHsv(r: Double,g: Double,b: Double): Triple<Double,Double,Double> { val mx=maxOf(r,g,b); val mn=minOf(r,g,b); val d=mx-mn; var h=when { d==0.0 -> 0.0; mx==r -> ((g-b)/d)%6; mx==g -> (b-r)/d+2; else -> (r-g)/d+4 }*60; if(h<0)h+=360; return Triple(h,if(mx==0.0)0.0 else d/mx,mx) }
 
-private class RegionMeter(private val p: Planes) {
+internal class RegionMeter(private val p: Planes, maxQueueSize: Int) {
     private val seen=IntArray(p.width*p.height); private var id=0
-    fun measure(cx: Double,cy: Double,ring:IntArray,rgb:IntArray,cap:Int):Pair<Double,Double>{ id++; val tol=max(30.0,.22*rgb.maxOrNull()!!); val q=IntArray(p.width*p.height); var head=0;var tail=0
+    private val queue=IntArray(minOf(p.width*p.height, maxQueueSize.coerceAtLeast(1)))
+    internal val queueCapacity: Int get() = queue.size
+    fun measure(cx: Double,cy: Double,ring:IntArray,rgb:IntArray,cap:Int):Pair<Double,Double>{ id++; val tol=max(30.0,.22*rgb.maxOrNull()!!); var head=0;var tail=0
         fun ok(i:Int):Boolean=i in seen.indices && seen[i]!=id && (0..2).all { abs(p.rgba.pixels[i*4+it].unsigned()-rgb[it])<=tol }
-        for(i in ring) if(ok(i)){seen[i]=id;q[tail++]=i}; var far=0.0
-        while(head<tail&&tail<cap){val i=q[head++];val x=i%p.width;val y=i/p.width;far=max(far,(x+.5-cx)*(x+.5-cx)+(y+.5-cy)*(y+.5-cy)); for(n in intArrayOf(if(x>0)i-1 else -1,if(x<p.width-1)i+1 else -1,if(y>0)i-p.width else -1,if(y<p.height-1)i+p.width else -1))if(n>=0&&ok(n)){seen[n]=id;q[tail++]=n}}
-        return tail.coerceAtMost(cap).toDouble() to sqrt(far)
+        val limit=minOf(cap, queue.size)
+        for(i in ring) if(tail < limit && ok(i)){seen[i]=id;queue[tail++]=i}; var far=0.0
+        while(head<tail&&tail<limit){
+            val i=queue[head++];val x=i%p.width;val y=i/p.width
+            far=max(far,(x+.5-cx)*(x+.5-cx)+(y+.5-cy)*(y+.5-cy))
+            if(x>0&&tail<limit&&ok(i-1)){seen[i-1]=id;queue[tail++]=i-1}
+            if(x<p.width-1&&tail<limit&&ok(i+1)){seen[i+1]=id;queue[tail++]=i+1}
+            if(y>0&&tail<limit&&ok(i-p.width)){seen[i-p.width]=id;queue[tail++]=i-p.width}
+            if(y<p.height-1&&tail<limit&&ok(i+p.width)){seen[i+p.width]=id;queue[tail++]=i+p.width}
+        }
+        return tail.toDouble() to sqrt(far)
     }
 }

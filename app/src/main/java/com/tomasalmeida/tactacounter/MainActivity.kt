@@ -1,10 +1,7 @@
-package com.robsonbaioco.tactacounter
+package com.tomasalmeida.tactacounter
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Matrix
 import android.os.Bundle
-import androidx.exifinterface.media.ExifInterface
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -29,11 +26,12 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import com.robsonbaioco.tactacounter.cv.*
-import com.robsonbaioco.tactacounter.model.*
-import kotlinx.coroutines.Dispatchers
+import com.tomasalmeida.tactacounter.cv.*
+import com.tomasalmeida.tactacounter.model.*
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import com.tomasalmeida.tactacounter.data.createCaptureUri
+import com.tomasalmeida.tactacounter.data.deleteCapture
+import com.tomasalmeida.tactacounter.data.loadAndDetect
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,48 +50,43 @@ private fun TactaApp() {
     var error by remember { mutableStateOf<String?>(null) }
     var editingPoint by remember { mutableStateOf<Long?>(null) }
     var addAt by remember { mutableStateOf<Offset?>(null) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) scope.launch {
-            loading = true; error = null
+    var captureUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    val latestCaptureUri by rememberUpdatedState(captureUri)
+    DisposableEffect(context) {
+        onDispose { deleteCapture(context, latestCaptureUri) }
+    }
+    val processPhoto: (android.net.Uri, android.net.Uri?) -> Unit = { uri, newCapture ->
+        scope.launch {
+            captureUri?.takeIf { it != newCapture }?.let { deleteCapture(context, it) }
+            captureUri = newCapture
+            loading = true
+            error = null
             try {
-                val decoded = withContext(Dispatchers.IO) {
-                    val bounds = BitmapFactory.Options().also { it.inJustDecodeBounds = true }
-                    context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-                        ?: error("Não foi possível abrir a foto")
-                    var sample = 1
-                    while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 2400) sample *= 2
-                    val options = BitmapFactory.Options().also { it.inSampleSize = sample; it.inPreferredConfig = Bitmap.Config.ARGB_8888 }
-                    var source = context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
-                        ?: error("Não foi possível abrir a foto")
-                    val exif = context.contentResolver.openInputStream(uri)?.use(::ExifInterface)
-                    val matrix = Matrix().apply {
-                        postRotate((exif?.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL) ?: ExifInterface.ORIENTATION_NORMAL).let { orientation ->
-                            when (orientation) {
-                                ExifInterface.ORIENTATION_ROTATE_90 -> 90f
-                                ExifInterface.ORIENTATION_ROTATE_180 -> 180f
-                                ExifInterface.ORIENTATION_ROTATE_270 -> 270f
-                                else -> 0f
-                            }
-                        })
-                        if (exif?.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL) == ExifInterface.ORIENTATION_FLIP_HORIZONTAL) postScale(-1f, 1f)
-                    }
-                    if (!matrix.isIdentity) source = Bitmap.createBitmap(source, 0, 0, source.width, source.height, matrix, true)
-                    val factor = minOf(1f, 2400f / maxOf(source.width, source.height))
-                    val working = if (factor < 1f) Bitmap.createScaledBitmap(source, (source.width * factor).toInt().coerceAtLeast(1), (source.height * factor).toInt().coerceAtLeast(1), true) else source
-                    val pixels = IntArray(working.width * working.height)
-                    working.getPixels(pixels, 0, working.width, 0, 0, working.width, working.height)
-                    val bytes = ByteArray(pixels.size * 4)
-                    pixels.forEachIndexed { i, p -> bytes[i * 4] = (p shr 16).toByte(); bytes[i * 4 + 1] = (p shr 8).toByte(); bytes[i * 4 + 2] = p.toByte(); bytes[i * 4 + 3] = 0xFF.toByte() }
-                    val result = detectPoints(RgbaImage(working.width, working.height, bytes))
-                    working to result
-                }
-                bitmap = decoded.first
-                state = ScoreState(decoded.second.points.mapIndexed { i, point ->
-                    val color = TactaColor.entries.minBy { d -> val delta = kotlin.math.abs(d.hue - point.hue); minOf(delta, 360 - delta) }
-                    PointMark(i.toLong() + 1, point.x, point.y, color)
+                val loaded = loadAndDetect(context, uri)
+                bitmap = loaded.bitmap
+                state = ScoreState(loaded.detection.points.mapIndexed { index, point ->
+                    PointMark(index.toLong() + 1, point.x, point.y, point.color)
                 })
-            } catch (e: Exception) { error = e.message ?: "Falha ao processar a foto" }
-            finally { loading = false }
+            } catch (e: Exception) {
+                error = e.message ?: "Falha ao processar a foto"
+                if (newCapture != null) {
+                    deleteCapture(context, newCapture)
+                    captureUri = null
+                }
+            } finally {
+                loading = false
+            }
+        }
+    }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) processPhoto(uri, null)
+    }
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
+        val uri = captureUri
+        if (saved && uri != null) processPhoto(uri, uri)
+        else {
+            deleteCapture(context, uri)
+            captureUri = null
         }
     }
     val scores = rankScores(state.points)
@@ -103,8 +96,23 @@ private fun TactaApp() {
             Text("Contador de pontos", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = {
+                    deleteCapture(context, captureUri)
+                    val uri = createCaptureUri(context)
+                    captureUri = uri
+                    camera.launch(uri)
+                }, enabled = !loading) { Text("Tirar foto") }
                 Button(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, enabled = !loading) { Text("Escolher foto") }
-                if (bitmap != null) OutlinedButton(onClick = { state = state.undo() }, enabled = state.history.isNotEmpty()) { Text("Desfazer") }
+                if (bitmap != null) {
+                    OutlinedButton(onClick = { state = state.undo() }, enabled = state.history.isNotEmpty()) { Text("Desfazer") }
+                    OutlinedButton(onClick = {
+                        deleteCapture(context, captureUri)
+                        captureUri = null
+                        bitmap = null
+                        state = ScoreState()
+                        error = null
+                    }, enabled = !loading) { Text("Nova foto") }
+                }
             }
             if (loading) { Spacer(Modifier.height(20.dp)); CircularProgressIndicator() }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(12.dp)) }

@@ -21,3 +21,7 @@ Run JVM tests inside Docker:
 ```
 
 Install the APK on an Android phone by copying it to the device and opening it. Android may ask to allow app installs from the file manager used to open it.
+
+## Try it without installing
+
+If you just want to count points without installing an app, a web version that runs entirely in the browser is available at [robsonbaioco.github.io/tacta_counter](https://robsonbaioco.github.io/tacta_counter/) ([source](https://github.com/robsonbaioco/tacta_counter)).

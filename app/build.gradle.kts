@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.robsonbaioco.tactacounter"
+    namespace = "com.tomasalmeida.tactacounter"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.robsonbaioco.tactacounter"
+        applicationId = "com.tomasalmeida.tactacounter"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -22,6 +22,11 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        unitTests.all { test ->
+            test.systemProperty("user.home", System.getProperty("java.io.tmpdir"))
+            test.systemProperty("robolectric.dependency.repo.id", "mavenCentral")
+            test.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+        }
     }
 }
 

@@ -1,4 +1,4 @@
-package com.robsonbaioco.tactacounter.model
+package com.tomasalmeida.tactacounter.model
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

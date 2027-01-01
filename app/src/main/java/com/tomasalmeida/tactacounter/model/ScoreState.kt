@@ -1,4 +1,4 @@
-package com.robsonbaioco.tactacounter.model
+package com.tomasalmeida.tactacounter.model
 
 /** One white point visible in the board photo, with coordinates in working-image pixels. */
 data class PointMark(

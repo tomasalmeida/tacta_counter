@@ -1,6 +1,6 @@
-package com.robsonbaioco.tactacounter.cv
+package com.tomasalmeida.tactacounter.cv
 
-import com.robsonbaioco.tactacounter.model.TactaColor
+import com.tomasalmeida.tactacounter.model.TactaColor
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.hypot
@@ -23,7 +23,7 @@ internal fun assignColors(points: List<Candidate>): List<TactaColor> {
     var peaks=(0..359).filter { i -> histogram[i]>0 && (1..6).all { d -> histogram[i] >= histogram[(i+d)%360] && histogram[i] > histogram[(i-d+360)%360] } }
     val masses=DoubleArray(peaks.size)
     for(i in 0..359){val nearest=peaks.indices.minByOrNull { hueDist(peaks[it].toDouble(),i.toDouble()) }; if(nearest!=null)masses[nearest]+=histogram[i]}
-    val minMass=max(4.0,weights.sum()*.03); peaks=peaks.filterIndexed { i,_ -> masses[i]/(sqrt(2*Math.PI)*SIGMA)>=minMass }
+    val minMass=max(1.5,weights.sum()*.03); peaks=peaks.filterIndexed { i,_ -> masses[i]/(sqrt(2*Math.PI)*SIGMA)>=minMass }
     while(peaks.size>TactaColor.entries.size){ val sorted=peaks.sorted(); var bi=0;var bd=999.0; for(i in sorted.indices){val d=hueDist(sorted[i].toDouble(),sorted[(i+1)%sorted.size].toDouble());if(d<bd){bd=d;bi=i}}; peaks=sorted.toMutableList().also{it.removeAt(bi)} }
     var groups=peaks.map { mutableListOf<Candidate>() }
     for(c in points){var k=0;for(j in 1 until peaks.size)if(hueDist(c.ring.hue,peaks[j].toDouble())<hueDist(c.ring.hue,peaks[k].toDouble()))k=j;if(k<groups.size)groups[k].add(c)}
