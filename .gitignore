@@ -1,5 +1,6 @@
 .gradle/
 .gradle-docker-cache/
+.kotlin/
 **/build/
 build-output/
 local.properties
