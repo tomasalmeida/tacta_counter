@@ -1,7 +1,11 @@
 package com.tomasalmeida.tactacounter.ui
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.view.View
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
@@ -16,6 +20,7 @@ import androidx.compose.ui.test.performTouchInput
 import com.tomasalmeida.tactacounter.model.ScoreState
 import com.tomasalmeida.tactacounter.model.TactaColor
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,6 +37,7 @@ class ResultScreenTest {
     val compose = createComposeRule()
 
     private val events = mutableListOf<String>()
+    private lateinit var root: View
 
     // One point per color in the top-left corner, leaving the center of the photo empty.
     private val sixColors = TactaColor.entries.foldIndexed(ScoreState()) { index, state, color ->
@@ -81,6 +87,38 @@ class ResultScreenTest {
         assertEquals(listOf("recolor 1 PINK", "remove 1"), events)
     }
 
+    @Test
+    fun correctionDialogSaysWhichColorTheTappedPointHas() {
+        show(ScoreState().add(200f, 150f, TactaColor.GREEN))
+
+        compose.onNodeWithTag("photo").performTouchInput { click(center) }
+
+        compose.onNodeWithText("Cor atual: Verde", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun tappedMarkerIsHighlightedWhileItsDialogIsOpen() {
+        show(ScoreState().add(200f, 150f, TactaColor.GREEN))
+        assertTrue(besideMarker() > 0.9f)
+
+        compose.onNodeWithTag("photo").performTouchInput { click(center) }
+        assertTrue(besideMarker() < 0.1f)
+
+        compose.onNodeWithText("Fechar").performClick()
+        assertTrue(besideMarker() > 0.9f)
+    }
+
+    /** Luminance 14 dp right of the photo's center: outside a plain marker, on the highlight's edge. */
+    private fun besideMarker(): Float {
+        val center = compose.onNodeWithTag("photo").fetchSemanticsNode().boundsInRoot.center
+        // Drawn by hand because captureToImage never completes under Robolectric.
+        return compose.runOnIdle {
+            val screen = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
+            root.draw(Canvas(screen))
+            Color.luminance(screen.getPixel(center.x.toInt() + 28, center.y.toInt()))
+        }
+    }
+
     private fun assertEverythingReachable() {
         show(sixColors)
         listOf("Desfazer", "Ocultar marcadores", "Nova foto", "+", "−", "Ajustar").forEach {
@@ -101,6 +139,7 @@ class ResultScreenTest {
     private fun show(state: ScoreState) {
         val bitmap = Bitmap.createBitmap(400, 300, Bitmap.Config.ARGB_8888)
         compose.setContent {
+            root = LocalView.current
             ResultScreen(
                 bitmap = bitmap,
                 state = state,

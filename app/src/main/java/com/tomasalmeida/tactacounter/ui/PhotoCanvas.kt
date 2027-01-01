@@ -34,6 +34,7 @@ import com.tomasalmeida.tactacounter.model.PointMark
 
 private const val ZOOM_STEP = 1.5f
 private val MARKER_RADIUS = 5.dp
+private val SELECTION_RADIUS = 12.dp
 private val HIT_RADIUS = 24.dp
 
 /**
@@ -48,6 +49,7 @@ fun PhotoCanvas(
     onImageTap: (Offset) -> Unit,
     onPointTap: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    selectedId: Long? = null,
 ) {
     val image = remember(bitmap) { bitmap.asImageBitmap() }
     var size by remember { mutableStateOf(IntSize.Zero) }
@@ -102,6 +104,12 @@ fun PhotoCanvas(
                     drawCircle(Color.Black, MARKER_RADIUS.toPx(), position, style = Stroke(4.dp.toPx()))
                     drawCircle(Color(point.color.rgb), MARKER_RADIUS.toPx(), position, style = Stroke(2.dp.toPx()))
                 }
+            }
+            // Drawn even with markers hidden, so the point being corrected can always be found.
+            points.firstOrNull { it.id == selectedId }?.let { point ->
+                val position = viewport.imageToScreen(point.x, point.y)
+                drawCircle(Color.Black, SELECTION_RADIUS.toPx(), position, style = Stroke(6.dp.toPx()))
+                drawCircle(Color.White, SELECTION_RADIUS.toPx(), position, style = Stroke(3.dp.toPx()))
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

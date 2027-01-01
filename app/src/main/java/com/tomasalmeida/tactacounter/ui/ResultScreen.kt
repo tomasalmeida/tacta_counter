@@ -80,6 +80,7 @@ fun ResultScreen(
                 onImageTap = { if (!loading) addAt = it },
                 onPointTap = { if (!loading) editingPoint = it },
                 modifier = Modifier.fillMaxSize(),
+                selectedId = editingPoint,
             )
             if (loading) CircularProgressIndicator()
         }
@@ -106,11 +107,13 @@ fun ResultScreen(
     }
 
     editingPoint?.let { id ->
+        val current = state.points.firstOrNull { it.id == id } ?: return@let
         AlertDialog(
             onDismissRequest = { editingPoint = null },
             title = { Text("Corrigir ponto") },
             text = {
                 Column {
+                    Text("Cor atual: ${current.color.label}.")
                     Text("Mudar a cor ou remover este ponto.")
                     ColorPicker({ onRecolor(id, it); editingPoint = null })
                 }

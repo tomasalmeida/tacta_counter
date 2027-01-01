@@ -56,14 +56,4 @@ class PointClassifierTest {
             assertTrue("$file has out-of-bounds points", result.points.all { it.x in 0f..result.width.toFloat() && it.y in 0f..result.height.toFloat() })
         }
     }
-
-    private fun expectedScores(file: String): Map<TactaColor, Int> {
-        val json = requireNotNull(javaClass.getResourceAsStream("/fixtures/expected.json"))
-            .bufferedReader().use { it.readText() }
-        val body = Regex("\\\"${Regex.escape(file)}\\\"\\s*:\\s*\\{([^}]*)}")
-            .find(json)?.groupValues?.get(1) ?: error("Missing expected scores for $file")
-        return Regex("\\\"([a-z]+)\\\"\\s*:\\s*(\\d+)")
-            .findAll(body)
-            .associate { TactaColor.valueOf(it.groupValues[1].uppercase()) to it.groupValues[2].toInt() }
-    }
 }

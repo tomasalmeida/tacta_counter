@@ -23,12 +23,17 @@ internal fun assignColors(points: List<Candidate>): List<TactaColor> {
     var peaks=(0..359).filter { i -> histogram[i]>0 && (1..6).all { d -> histogram[i] >= histogram[(i+d)%360] && histogram[i] > histogram[(i-d+360)%360] } }
     val masses=DoubleArray(peaks.size)
     for(i in 0..359){val nearest=peaks.indices.minByOrNull { hueDist(peaks[it].toDouble(),i.toDouble()) }; if(nearest!=null)masses[nearest]+=histogram[i]}
+    // 1.5 rather than the web app's 4: real boards can show only 2-3 points of a color, and 4 drops them.
     val minMass=max(1.5,weights.sum()*.03); peaks=peaks.filterIndexed { i,_ -> masses[i]/(sqrt(2*Math.PI)*SIGMA)>=minMass }
+    // Too few points to form any peak: name each by its own hue.
+    if(peaks.isEmpty()) return points.map { c -> TactaColor.entries.minBy { hueDist(c.ring.hue,it.hue.toDouble()) } }
     while(peaks.size>TactaColor.entries.size){ val sorted=peaks.sorted(); var bi=0;var bd=999.0; for(i in sorted.indices){val d=hueDist(sorted[i].toDouble(),sorted[(i+1)%sorted.size].toDouble());if(d<bd){bd=d;bi=i}}; peaks=sorted.toMutableList().also{it.removeAt(bi)} }
     var groups=peaks.map { mutableListOf<Candidate>() }
     for(c in points){var k=0;for(j in 1 until peaks.size)if(hueDist(c.ring.hue,peaks[j].toDouble())<hueDist(c.ring.hue,peaks[k].toDouble()))k=j;if(k<groups.size)groups[k].add(c)}
     groups=groups.filter { it.isNotEmpty() }.toMutableList()
-    for(k in groups.indices){if(groups.size>=6)break;val g=groups[k];if(g.size<16)continue
+    // The bound is re-read because a split adds a group, which must not push the last one out of range.
+    var next=0
+    while(next<groups.size && groups.size<6){val k=next++;val g=groups[k];if(g.size<16)continue
         val pts=g.map { c -> val a=Math.toRadians(c.ring.hue); (c.ring.chroma*cos(a)) to (c.ring.chroma*sin(a)) }
         val mx=pts.map{it.first}.average();val my=pts.map{it.second}.average();var xx=0.0;var yy=0.0;var xy=0.0
         pts.forEach{(x,y)->xx+=(x-mx)*(x-mx);yy+=(y-my)*(y-my);xy+=(x-mx)*(y-my)}

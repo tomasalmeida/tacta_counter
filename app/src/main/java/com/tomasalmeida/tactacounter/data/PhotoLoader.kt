@@ -9,12 +9,12 @@ import androidx.core.content.FileProvider
 import androidx.exifinterface.media.ExifInterface
 import com.tomasalmeida.tactacounter.cv.DetectionResult
 import com.tomasalmeida.tactacounter.cv.RgbaImage
+import com.tomasalmeida.tactacounter.cv.areaDownscale
 import com.tomasalmeida.tactacounter.cv.detectPoints
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
-import kotlin.math.ceil
 
 data class LoadedPhoto(val bitmap: Bitmap, val detection: DetectionResult)
 
@@ -47,21 +47,23 @@ private fun decodeWorkingBitmap(context: Context, uri: Uri): Bitmap {
         ExifInterface(input).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
     } ?: ExifInterface.ORIENTATION_NORMAL
 
+    val longest = maxOf(bitmap.width, bitmap.height)
+    if (longest > MAX_WORKING_SIDE) {
+        // The detector's own area average: Bitmap's bilinear scaling turns a card number into a point.
+        val source = bitmap
+        val scaled = areaDownscale(source.width, source.height, MAX_WORKING_SIDE) { buffer, top, count ->
+            source.getPixels(buffer, 0, source.width, 0, top, source.width, count)
+        }
+        bitmap = Bitmap.createBitmap(scaled.pixels, scaled.width, scaled.height, Bitmap.Config.ARGB_8888)
+        source.recycle()
+    }
+
+    // Rotating after scaling means no second full-size bitmap is ever allocated.
     val transform = orientationTransform(orientation)
     if (!transform.isIdentity) {
         val oriented = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, transform, true)
         if (oriented !== bitmap) bitmap.recycle()
         bitmap = oriented
-    }
-
-    val longest = maxOf(bitmap.width, bitmap.height)
-    if (longest > MAX_WORKING_SIDE) {
-        val factor = MAX_WORKING_SIDE.toFloat() / longest
-        val width = ceil(bitmap.width * factor).toInt().coerceAtLeast(1)
-        val height = ceil(bitmap.height * factor).toInt().coerceAtLeast(1)
-        val scaled = Bitmap.createScaledBitmap(bitmap, width, height, true)
-        if (scaled !== bitmap) bitmap.recycle()
-        bitmap = scaled
     }
     return bitmap
 }
@@ -117,6 +119,6 @@ private const val CAPTURE_DIRECTORY = "captures"
 internal fun sampleSizeForLongestSide(largestSide: Int): Int {
     require(largestSide > 0)
     var sampleSize = 1
-    while (largestSide / sampleSize > MAX_WORKING_SIDE) sampleSize *= 2
+    while (largestSide / (sampleSize * 2) >= MAX_WORKING_SIDE) sampleSize *= 2
     return sampleSize
 }

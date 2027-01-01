@@ -6,42 +6,75 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
-/** Area-average downscale to at most [maxSide] on the longest edge; never enlarges an image. */
-fun limitSize(image: RgbaImage, maxSide: Int = 2400): RgbaImage {
-    require(maxSide > 0)
-    val factor = max(image.width, image.height).toDouble() / maxSide
-    if (factor <= 1.0) return image
+/** Opaque pixels in the packed ARGB layout of Android's Bitmap.getPixels. */
+class ArgbImage(val width: Int, val height: Int, val pixels: IntArray)
 
-    val width = (image.width / factor).roundToInt().coerceAtLeast(1)
-    val height = (image.height / factor).roundToInt().coerceAtLeast(1)
-    val output = ByteArray(width * height * 4)
+/**
+ * Area-average downscale to exactly [maxSide] on the longest edge. [readRows] fills the buffer with
+ * `count` whole source rows starting at `top`, so a large photo never has to be copied in one piece.
+ */
+fun areaDownscale(
+    sourceWidth: Int,
+    sourceHeight: Int,
+    maxSide: Int,
+    readRows: (buffer: IntArray, top: Int, count: Int) -> Unit,
+): ArgbImage {
+    require(maxSide > 0)
+    val factor = max(sourceWidth, sourceHeight).toDouble() / maxSide
+    val width = (sourceWidth / factor).roundToInt().coerceAtLeast(1)
+    val height = (sourceHeight / factor).roundToInt().coerceAtLeast(1)
+    val output = IntArray(width * height)
+    val rows = IntArray(sourceWidth * (factor.toInt() + 2))
     for (y in 0 until height) {
         val y0 = floor(y * factor).toInt()
-        val y1 = min(image.height, max(y0 + 1, floor((y + 1) * factor).toInt()))
+        val y1 = min(sourceHeight, max(y0 + 1, floor((y + 1) * factor).toInt()))
+        readRows(rows, y0, y1 - y0)
         for (x in 0 until width) {
             val x0 = floor(x * factor).toInt()
-            val x1 = min(image.width, max(x0 + 1, floor((x + 1) * factor).toInt()))
+            val x1 = min(sourceWidth, max(x0 + 1, floor((x + 1) * factor).toInt()))
             var red = 0L
             var green = 0L
             var blue = 0L
-            for (sourceY in y0 until y1) {
-                var offset = (sourceY * image.width + x0) * 4
-                for (sourceX in x0 until x1) {
-                    red += image.pixels[offset].unsigned()
-                    green += image.pixels[offset + 1].unsigned()
-                    blue += image.pixels[offset + 2].unsigned()
-                    offset += 4
+            for (row in 0 until y1 - y0) {
+                for (index in row * sourceWidth + x0 until row * sourceWidth + x1) {
+                    val pixel = rows[index]
+                    red += (pixel shr 16) and 0xFF
+                    green += (pixel shr 8) and 0xFF
+                    blue += pixel and 0xFF
                 }
             }
             val count = (y1 - y0) * (x1 - x0)
-            val target = (y * width + x) * 4
-            output[target] = (red.toDouble() / count).roundToInt().toByte()
-            output[target + 1] = (green.toDouble() / count).roundToInt().toByte()
-            output[target + 2] = (blue.toDouble() / count).roundToInt().toByte()
-            output[target + 3] = 0xFF.toByte()
+            output[y * width + x] = (0xFF shl 24) or
+                ((red.toDouble() / count).roundToInt() shl 16) or
+                ((green.toDouble() / count).roundToInt() shl 8) or
+                (blue.toDouble() / count).roundToInt()
         }
     }
-    return RgbaImage(width, height, output)
+    return ArgbImage(width, height, output)
+}
+
+/** Area-average downscale to at most [maxSide] on the longest edge; never enlarges an image. */
+fun limitSize(image: RgbaImage, maxSide: Int = 2400): RgbaImage {
+    require(maxSide > 0)
+    if (max(image.width, image.height) <= maxSide) return image
+
+    val scaled = areaDownscale(image.width, image.height, maxSide) { buffer, top, count ->
+        for (index in 0 until count * image.width) {
+            val offset = (top * image.width + index) * 4
+            buffer[index] = (image.pixels[offset].unsigned() shl 16) or
+                (image.pixels[offset + 1].unsigned() shl 8) or
+                image.pixels[offset + 2].unsigned()
+        }
+    }
+    val output = ByteArray(scaled.pixels.size * 4)
+    scaled.pixels.forEachIndexed { index, pixel ->
+        val target = index * 4
+        output[target] = (pixel shr 16).toByte()
+        output[target + 1] = (pixel shr 8).toByte()
+        output[target + 2] = pixel.toByte()
+        output[target + 3] = 0xFF.toByte()
+    }
+    return RgbaImage(scaled.width, scaled.height, output)
 }
 
 /** White-balance against the brightest near-neutral pixels, which are card dots and outlines. */
