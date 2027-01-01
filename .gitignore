@@ -1,0 +1,7 @@
+.gradle/
+.gradle-docker-cache/
+**/build/
+build-output/
+local.properties
+*.iml
+.idea/

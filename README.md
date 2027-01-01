@@ -1,0 +1,23 @@
+# Tacta Counter for Android
+
+Native Android app for counting the visible white points on Tacta cards from a board photo. Point detection and scoring run on the phone. The app does not upload or save photos or match results.
+
+## Build with Docker
+
+Install Docker Desktop or Docker Engine. No local Android Studio, Android SDK, Gradle, or JDK is needed.
+
+Build the debug APK:
+
+```sh
+./scripts/build-android.sh
+```
+
+The APK is written to `build-output/tacta-counter-debug.apk`. The first build downloads the pinned Gradle/JDK container and Android SDK packages. Docker caches the Gradle downloads under `.gradle-docker-cache/` for later builds.
+
+Run JVM tests inside Docker:
+
+```sh
+./scripts/test-android.sh
+```
+
+Install the APK on an Android phone by copying it to the device and opening it. Android may ask to allow app installs from the file manager used to open it.
