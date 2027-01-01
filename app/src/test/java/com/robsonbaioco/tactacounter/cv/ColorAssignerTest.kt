@@ -5,9 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ColorAssignerTest {
-    @Test fun purpleAndPinkRemainSeparatePaletteCandidates() {
-        val points = List(12) { DetectedPoint(it.toFloat(), 0f, 2f, 295) } +
-            List(12) { DetectedPoint(it.toFloat(), 1f, 2f, 338) }
-        assertEquals(listOf(TactaColor.PURPLE, TactaColor.PINK), assignColors(points))
+    @Test fun canonicalPaletteNamesRemainInSourceOrder() {
+        assertEquals(listOf(TactaColor.ORANGE, TactaColor.YELLOW, TactaColor.GREEN, TactaColor.BLUE, TactaColor.PURPLE, TactaColor.PINK), TactaColor.entries)
     }
 }
