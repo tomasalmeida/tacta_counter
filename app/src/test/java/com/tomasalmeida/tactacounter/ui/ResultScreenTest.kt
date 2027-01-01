@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
+import com.tomasalmeida.tactacounter.R
 import com.tomasalmeida.tactacounter.model.ScoreState
 import com.tomasalmeida.tactacounter.model.TactaColor
 import org.junit.Assert.assertEquals
@@ -25,12 +26,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.math.roundToInt
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w320dp-h533dp-xhdpi")
+@Config(sdk = [35], qualifiers = "pt-rBR-w320dp-h533dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ResultScreenTest {
     @get:Rule
@@ -50,9 +52,29 @@ class ResultScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "w568dp-h320dp-land-xhdpi")
+    @Config(qualifiers = "pt-rBR-w568dp-h320dp-land-xhdpi")
     fun controlsScoresAndColorChoicesAreReachableInLandscape() {
         assertEverythingReachable()
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w320dp-h533dp-xhdpi")
+    fun everythingIsReachableInSpanishOnASmallPhone() {
+        assertEverythingReachable()
+    }
+
+    @Test
+    @Config(qualifiers = "en-rUS-w320dp-h533dp-xhdpi")
+    fun englishShowsEnglishRanksAndColors() {
+        show(
+            ScoreState()
+                .add(40f, 40f, TactaColor.BLUE)
+                .add(50f, 40f, TactaColor.BLUE)
+                .add(60f, 40f, TactaColor.PINK),
+        )
+
+        compose.onNodeWithText("1st  Blue", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("2nd  Pink", substring = true).assertIsDisplayed()
     }
 
     @Test
@@ -121,19 +143,22 @@ class ResultScreenTest {
 
     private fun assertEverythingReachable() {
         show(sixColors)
-        listOf("Desfazer", "Ocultar marcadores", "Nova foto", "+", "−", "Ajustar").forEach {
+        val context = RuntimeEnvironment.getApplication()
+        val toolbar = listOf(R.string.undo, R.string.hide_markers, R.string.new_photo, R.string.zoom_fit)
+        (toolbar.map(context::getString) + listOf("+", "−")).forEach {
             compose.onNodeWithText(it).assertIsDisplayed()
         }
-        TactaColor.entries.forEach { color ->
-            compose.onNodeWithTag("scores").performScrollToNode(hasText(color.label, substring = true))
-            compose.onNodeWithText(color.label, substring = true).assertIsDisplayed()
+        val colorNames = TactaColor.entries.map { context.getString(it.nameRes) }
+        colorNames.forEach { name ->
+            compose.onNodeWithTag("scores").performScrollToNode(hasText(name, substring = true))
+            compose.onNodeWithText(name, substring = true).assertIsDisplayed()
         }
         compose.onNodeWithTag("photo").performTouchInput { click(center) }
-        TactaColor.entries.forEach { color ->
-            // Score rows contain the label too, but only the picker has it as the whole text.
-            compose.onNodeWithText(color.label).performScrollTo().assertIsDisplayed()
+        colorNames.forEach { name ->
+            // Score rows contain the name too, but only the picker has it as the whole text.
+            compose.onNodeWithText(name).performScrollTo().assertIsDisplayed()
         }
-        compose.onNodeWithText("Cancelar").assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.cancel)).assertIsDisplayed()
     }
 
     private fun show(state: ScoreState) {

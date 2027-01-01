@@ -36,7 +36,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tomasalmeida.tactacounter.R
 import com.tomasalmeida.tactacounter.model.ScoreState
 import com.tomasalmeida.tactacounter.model.TactaColor
 import com.tomasalmeida.tactacounter.model.rankScores
@@ -64,11 +67,13 @@ fun ResultScreen(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         ) {
-            OutlinedButton(onClick = onUndo, enabled = !loading && state.history.isNotEmpty()) { Text("Desfazer") }
-            OutlinedButton(onClick = onToggleMarkers) {
-                Text(if (showMarkers) "Ocultar marcadores" else "Mostrar marcadores")
+            OutlinedButton(onClick = onUndo, enabled = !loading && state.history.isNotEmpty()) {
+                Text(stringResource(R.string.undo))
             }
-            Button(onClick = onNewPhoto, enabled = !loading) { Text("Nova foto") }
+            OutlinedButton(onClick = onToggleMarkers) {
+                Text(stringResource(if (showMarkers) R.string.hide_markers else R.string.show_markers))
+            }
+            Button(onClick = onNewPhoto, enabled = !loading) { Text(stringResource(R.string.new_photo)) }
         }
     }
     val photo: @Composable (Modifier) -> Unit = { photoModifier ->
@@ -110,29 +115,35 @@ fun ResultScreen(
         val current = state.points.firstOrNull { it.id == id } ?: return@let
         AlertDialog(
             onDismissRequest = { editingPoint = null },
-            title = { Text("Corrigir ponto") },
+            title = { Text(stringResource(R.string.fix_point_title)) },
             text = {
                 Column {
-                    Text("Cor atual: ${current.color.label}.")
-                    Text("Mudar a cor ou remover este ponto.")
+                    Text(stringResource(R.string.current_color, stringResource(current.color.nameRes)))
+                    Text(stringResource(R.string.fix_point_hint))
                     ColorPicker({ onRecolor(id, it); editingPoint = null })
                 }
             },
-            confirmButton = { TextButton(onClick = { onRemove(id); editingPoint = null }) { Text("Remover ponto") } },
-            dismissButton = { TextButton(onClick = { editingPoint = null }) { Text("Fechar") } },
+            confirmButton = {
+                TextButton(onClick = { onRemove(id); editingPoint = null }) {
+                    Text(stringResource(R.string.remove_point))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { editingPoint = null }) { Text(stringResource(R.string.close)) }
+            },
         )
     }
     addAt?.let { at ->
         AlertDialog(
             onDismissRequest = { addAt = null },
-            title = { Text("Adicionar ponto") },
+            title = { Text(stringResource(R.string.add_point_title)) },
             text = {
                 Column {
-                    Text("Escolha a cor do ponto.")
+                    Text(stringResource(R.string.add_point_hint))
                     ColorPicker({ onAdd(at.x, at.y, it); addAt = null })
                 }
             },
-            confirmButton = { TextButton(onClick = { addAt = null }) { Text("Cancelar") } },
+            confirmButton = { TextButton(onClick = { addAt = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }
@@ -140,15 +151,16 @@ fun ResultScreen(
 @Composable
 private fun ScoreList(state: ScoreState, modifier: Modifier) {
     val scores = remember(state.points) { rankScores(state.points) }
+    val ranks = stringArrayResource(R.array.ranks)
     LazyColumn(modifier.testTag("scores")) {
         if (scores.isEmpty()) {
-            item { Text("Nenhum ponto detectado. Tente uma foto mais nítida.") }
+            item { Text(stringResource(R.string.no_points)) }
         }
         items(scores) { score ->
             Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(18.dp).background(Color(score.color.rgb), CircleShape))
                 Text(
-                    "  ${score.rank}º  ${score.color.label}",
+                    "  ${ranks[score.rank - 1]}  ${stringResource(score.color.nameRes)}",
                     Modifier.weight(1f),
                     style = MaterialTheme.typography.titleMedium,
                 )

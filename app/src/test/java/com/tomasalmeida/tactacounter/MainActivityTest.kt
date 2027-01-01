@@ -34,7 +34,7 @@ import java.io.File
 import java.io.OutputStream
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w400dp-h800dp-xhdpi")
+@Config(sdk = [35], qualifiers = "pt-rBR-w400dp-h800dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class MainActivityTest {
     @get:Rule
@@ -72,6 +72,21 @@ class MainActivityTest {
 
         compose.onNodeWithText("Nova foto").performClick()
         compose.onNodeWithText("Tirar foto").assertIsDisplayed()
+    }
+
+    @Test
+    fun changingThePhoneLanguageKeepsTheCorrections() {
+        val controller = launch()
+        pick(controller.get(), photoFile())
+        awaitText("Nova foto")
+        addBluePoint()
+
+        RuntimeEnvironment.setQualifiers("+es-rES")
+        controller.recreate()
+        compose.waitForIdle()
+
+        compose.onNodeWithText("1.º  Azul", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Nueva foto").assertIsDisplayed()
     }
 
     @Test

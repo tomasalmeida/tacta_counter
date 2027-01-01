@@ -17,8 +17,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.tomasalmeida.tactacounter.R
 
 @Composable
 fun StartScreen(
@@ -28,11 +30,11 @@ fun StartScreen(
     modifier: Modifier = Modifier,
 ) {
     CenteredColumn(modifier) {
-        Text("Escolha uma foto do jogo para contar os pontos.", textAlign = TextAlign.Center)
+        Text(stringResource(R.string.start_prompt), textAlign = TextAlign.Center)
         Spacer(Modifier.height(24.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = onTakePhoto) { Text("Tirar foto") }
-            Button(onClick = onChoosePhoto) { Text("Escolher foto") }
+            Button(onClick = onTakePhoto) { Text(stringResource(R.string.take_photo)) }
+            Button(onClick = onChoosePhoto) { Text(stringResource(R.string.choose_photo)) }
         }
         errorMessage?.let {
             Text(
@@ -51,7 +53,7 @@ fun ProcessingScreen(modifier: Modifier = Modifier) {
     CenteredColumn(modifier) {
         CircularProgressIndicator()
         Spacer(Modifier.height(16.dp))
-        Text("Contando os pontos…")
+        Text(stringResource(R.string.counting))
     }
 }
 
@@ -63,7 +65,7 @@ private fun CenteredColumn(modifier: Modifier, content: @Composable () -> Unit) 
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text("Tacta", style = MaterialTheme.typography.headlineLarge, color = Color(0xFF253D35))
-        Text("Contador de pontos", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.subtitle), style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(16.dp))
         content()
     }

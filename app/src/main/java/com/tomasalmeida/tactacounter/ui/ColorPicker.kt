@@ -10,6 +10,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import com.tomasalmeida.tactacounter.model.TactaColor
 
 /** The six Tacta colors, two per row; scrolls when a dialog is too short for all of them. */
@@ -20,7 +21,7 @@ fun ColorPicker(onPick: (TactaColor) -> Unit, modifier: Modifier = Modifier) {
             Row(Modifier.fillMaxWidth()) {
                 pair.forEach { color ->
                     TextButton(onClick = { onPick(color) }, modifier = Modifier.weight(1f)) {
-                        Text(color.label, color = Color(color.rgb))
+                        Text(stringResource(color.nameRes), color = Color(color.rgb))
                     }
                 }
             }

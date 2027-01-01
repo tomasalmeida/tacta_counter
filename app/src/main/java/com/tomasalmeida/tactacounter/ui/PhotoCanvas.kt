@@ -28,8 +28,10 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.tomasalmeida.tactacounter.R
 import com.tomasalmeida.tactacounter.model.PointMark
 
 private const val ZOOM_STEP = 1.5f
@@ -119,7 +121,9 @@ fun PhotoCanvas(
             OutlinedButton(onClick = { view = viewport().transform(center(), Offset.Zero, ZOOM_STEP) }) {
                 Text("+")
             }
-            OutlinedButton(onClick = { view = view.copy(zoom = 1f, pan = Offset.Zero) }) { Text("Ajustar") }
+            OutlinedButton(onClick = { view = view.copy(zoom = 1f, pan = Offset.Zero) }) {
+                Text(stringResource(R.string.zoom_fit))
+            }
         }
     }
 }

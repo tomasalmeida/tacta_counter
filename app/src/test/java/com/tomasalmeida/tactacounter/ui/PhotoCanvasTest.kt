@@ -34,7 +34,7 @@ import org.robolectric.annotation.GraphicsMode
  * Each zoom step multiplies that by 1.5. Positions are relative to the canvas center.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w400dp-h800dp-xhdpi")
+@Config(sdk = [35], qualifiers = "pt-rBR-w400dp-h800dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PhotoCanvasTest {
     @get:Rule
