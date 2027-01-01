@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tacta Counter</string>
+    <string name="subtitle">Point counter</string>
+    <string name="start_prompt">Choose a photo of the game to count the points.</string>
+    <string name="take_photo">Take photo</string>
+    <string name="choose_photo">Choose photo</string>
+    <string name="counting">Counting points…</string>
+
+    <string name="undo">Undo</string>
+    <string name="hide_markers">Hide markers</string>
+    <string name="show_markers">Show markers</string>
+    <string name="new_photo">New photo</string>
+    <string name="zoom_fit">Fit</string>
+    <string name="fix_point_title">Fix point</string>
+    <string name="current_color">Current color: %1$s.</string>
+    <string name="fix_point_hint">Change the color or remove this point.</string>
+    <string name="remove_point">Remove point</string>
+    <string name="close">Close</string>
+    <string name="add_point_title">Add point</string>
+    <string name="add_point_hint">Choose the point\'s color.</string>
+    <string name="cancel">Cancel</string>
+    <string name="no_points">No points detected. Try a sharper photo.</string>
+
+    <string name="error_no_camera">No camera app available</string>
+    <string name="error_open_photo">Couldn\'t open the photo</string>
+    <string name="error_invalid_image">The selected file is not a valid image</string>
+    <string name="error_processing">Couldn\'t process the photo</string>
+
+    <string name="color_orange">Orange</string>
+    <string name="color_yellow">Yellow</string>
+    <string name="color_green">Green</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_purple">Purple</string>
+    <string name="color_pink">Pink</string>
+
+    <string-array name="ranks">
+        <item>1st</item>
+        <item>2nd</item>
+        <item>3rd</item>
+        <item>4th</item>
+        <item>5th</item>
+        <item>6th</item>
+    </string-array>
+</resources>
