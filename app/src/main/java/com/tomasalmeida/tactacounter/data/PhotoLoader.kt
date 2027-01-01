@@ -106,6 +106,11 @@ fun deleteCapture(context: Context, uri: Uri?) {
     }
 }
 
+/** Removes every camera file, including ones orphaned when the process was killed. */
+fun deleteAllCaptures(context: Context) {
+    File(context.cacheDir, CAPTURE_DIRECTORY).deleteRecursively()
+}
+
 private const val MAX_WORKING_SIDE = 2400
 private const val CAPTURE_DIRECTORY = "captures"
 

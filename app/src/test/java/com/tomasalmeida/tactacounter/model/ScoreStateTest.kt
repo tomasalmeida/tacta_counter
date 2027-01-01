@@ -53,6 +53,15 @@ class ScoreStateTest {
     }
 
     @Test
+    fun pointAddedToDetectedPointsGetsItsOwnId() {
+        val detected = ScoreState(listOf(PointMark(1, 0f, 0f, TactaColor.ORANGE)))
+
+        val added = detected.add(10f, 10f, TactaColor.BLUE)
+
+        assertEquals(listOf(1L, 2L), added.points.map { it.id })
+    }
+
+    @Test
     fun undoHistoryIsLimitedTo200Snapshots() {
         val state = (1..201).fold(ScoreState()) { current, index ->
             current.add(index.toFloat(), 0f, TactaColor.ORANGE)

@@ -19,7 +19,7 @@ data class ScoreEntry(
 data class ScoreState(
     val points: List<PointMark> = emptyList(),
     val history: List<List<PointMark>> = emptyList(),
-    private val nextId: Long = 1L,
+    private val nextId: Long = (points.maxOfOrNull { it.id } ?: 0L) + 1,
 ) {
     fun add(x: Float, y: Float, color: TactaColor): ScoreState =
         record(points + PointMark(nextId, x, y, color)).copy(nextId = nextId + 1)
