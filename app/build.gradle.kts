@@ -20,6 +20,13 @@ android {
         buildConfig = true
     }
 
+    androidResources {
+        // Lets Android 13+ players pick the app's language in system settings.
+        generateLocaleConfig = true
+        // Without this, a language only the libraries ship could win over the phone's second language.
+        localeFilters += listOf("en", "es", "pt-rBR")
+    }
+
     testOptions {
         unitTests.isIncludeAndroidResources = true
         unitTests.all { test ->

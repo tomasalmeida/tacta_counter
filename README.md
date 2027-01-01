@@ -2,6 +2,8 @@
 
 Native Android app for counting the visible white points on Tacta cards from a board photo. Point detection and scoring run on the phone. The app does not upload or save photos or match results.
 
+The app is available in English, Spanish and Brazilian Portuguese. It follows the phone's language and uses English for any other one. On Android 13 and later, its language can also be changed in system settings.
+
 ## Build with Docker
 
 Install Docker Desktop or Docker Engine. No local Android Studio, Android SDK, Gradle, or JDK is needed.
